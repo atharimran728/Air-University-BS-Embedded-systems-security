@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reverse Look-Alike Caesar Cipher & Hash Tool</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    h1 { margin: 0; font-size: 1.3rem; }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="password"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    .action-btn {
+      align-self: flex-start;
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .action-btn:hover { background: var(--accent-hover); }
+    .action-btn:disabled { opacity: 0.6; cursor: wait; }
+    .result-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+    .result-row.show { display: flex; }
+    .small-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .small-btn:hover { color: var(--text); border-color: var(--muted); }
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    #console {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .log-ok { color: var(--ok); }
+    .log-err { color: var(--err); }
+    .log-info { color: var(--muted); }
+    .hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Reverse Look-Alike Caesar Cipher &amp; Hash Tool</h1>
+        <p class="subtitle">Byte Reverse &rarr; 3-Digit Look-Alike Map &rarr; Password Caesar Shift &bull; DJB2 Integrity Check</p>
+      </div>
+      <span class="badge">C++ Backend &bull; localhost:8080</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="encrypt">1. Encrypt</button>
+      <button class="tab-btn" data-tab="decrypt">2. Decrypt</button>
+      <button class="tab-btn" data-tab="force">3. Force Decrypt</button>
+      <button class="tab-btn" data-tab="hash">4. Print Hash</button>
+      <button class="tab-btn" data-tab="compare">5. Compare Hashes</button>
+    </div>
+
+    <div class="card">
+      <!-- 1. Encrypt -->
+      <div class="panel active" id="panel-encrypt">
+        <p class="hint">Tip: You can paste quoted paths (Windows "Copy as path")—your C++ cleanPath() strips quotes automatically.</p>
+        <label>Input File Path
+          <input type="text" id="enc-path" placeholder="C:\path\to\file.txt" />
+        </label>
+        <label>Password
+          <input type="password" id="enc-pass" placeholder="Enter encryption password" />
+        </label>
+        <label>Output File Path (optional — defaults to input + .enc)
+          <input type="text" id="enc-out" placeholder="Leave blank for default .enc path" />
+        </label>
+        <button class="action-btn" onclick="runEncrypt(this)">Encrypt File</button>
+      </div>
+
+      <!-- 2. Decrypt -->
+      <div class="panel" id="panel-decrypt">
+        <p class="hint">Verifies numeric ciphertext format, lookup mapping, and embedded DJB2 hash before writing output.</p>
+        <label>Encrypted File Path
+          <input type="text" id="dec-path" placeholder="C:\path\to\file.txt.enc" />
+        </label>
+        <label>Password
+          <input type="password" id="dec-pass" placeholder="Enter decryption password" />
+        </label>
+        <label>Output File Path (optional — defaults to input + .dec)
+          <input type="text" id="dec-out" placeholder="Leave blank for default .dec path" />
+        </label>
+        <button class="action-btn" onclick="runDecrypt(this)">Decrypt (Verify Hash)</button>
+      </div>
+
+      <!-- 3. Force Decrypt -->
+      <div class="panel" id="panel-force">
+        <p class="hint">Runs raw reverse + Caesar decryption on numeric 3-digit blocks without verifying or stripping the hash header.</p>
+        <label>Input File Path
+          <input type="text" id="force-path" placeholder="C:\path\to\file.txt.enc" />
+        </label>
+        <label>Password
+          <input type="password" id="force-pass" placeholder="Enter password" />
+        </label>
+        <label>Output File Path (optional — defaults to input + .dec)
+          <input type="text" id="force-out" placeholder="Leave blank for default .dec path" />
+        </label>
+        <button class="action-btn" onclick="runForceDecrypt(this)">Force Decrypt</button>
+      </div>
+
+      <!-- 4. Print Hash -->
+      <div class="panel" id="panel-hash">
+        <label>File Path
+          <input type="text" id="hash-path" placeholder="C:\path\to\file.txt" />
+        </label>
+        <button class="action-btn" onclick="runHash(this)">Calculate DJB2 Hash</button>
+        <div class="result-row" id="hash-result">
+          <span id="hash-text"></span>
+          <button class="small-btn" onclick="copyHash()">Copy</button>
+        </div>
+      </div>
+
+      <!-- 5. Compare Hashes -->
+      <div class="panel" id="panel-compare">
+        <label>First File Path
+          <input type="text" id="cmp-path1" placeholder="C:\path\to\file1.txt" />
+        </label>
+        <label>Second File Path
+          <input type="text" id="cmp-path2" placeholder="C:\path\to\file2.txt" />
+        </label>
+        <button class="action-btn" onclick="runCompare(this)">Compare Hashes</button>
+        <div class="result-row" id="cmp-result">
+          <span id="cmp-text"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="console-header">
+        <span>C++ Server Output Log</span>
+        <button class="small-btn" onclick="clearLog()">Clear</button>
+      </div>
+      <div id="console"></div>
+    </div>
+  </div>
+
+  <script>
+    const consoleEl = document.getElementById("console");
+    let lastHash = "";
+
+    function log(text, type = "info") {
+      const time = new Date().toLocaleTimeString();
+      const line = document.createElement("div");
+      line.className = `log-${type}`;
+      line.textContent = `[${time}] ${text}`;
+      consoleEl.appendChild(line);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function clearLog() { consoleEl.innerHTML = ""; }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    async function callApi(endpoint, params, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams(params).toString()
+        });
+        const data = await res.json();
+        log(data.message, data.ok ? "ok" : "err");
+        return data;
+      } catch (err) {
+        log("Connection error: Make sure your compiled C++ server is running.", "err");
+        return null;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runEncrypt(btn) {
+      await callApi("/api/encrypt", {
+        filePath: document.getElementById("enc-path").value,
+        password: document.getElementById("enc-pass").value,
+        outFilePath: document.getElementById("enc-out").value
+      }, btn);
+    }
+
+    async function runDecrypt(btn) {
+      await callApi("/api/decrypt", {
+        filePath: document.getElementById("dec-path").value,
+        password: document.getElementById("dec-pass").value,
+        outFilePath: document.getElementById("dec-out").value
+      }, btn);
+    }
+
+    async function runForceDecrypt(btn) {
+      await callApi("/api/force-decrypt", {
+        filePath: document.getElementById("force-path").value,
+        password: document.getElementById("force-pass").value,
+        outFilePath: document.getElementById("force-out").value
+      }, btn);
+    }
+
+    async function runHash(btn) {
+      const box = document.getElementById("hash-result");
+      const text = document.getElementById("hash-text");
+      const data = await callApi("/api/hash", {
+        filePath: document.getElementById("hash-path").value
+      }, btn);
+      if (data && data.ok) {
+        lastHash = data.hash;
+        text.textContent = `DJB2 Hash: ${data.hash}`;
+        box.classList.add("show");
+      } else {
+        box.classList.remove("show");
+      }
+    }
+
+    async function copyHash() {
+      if (!lastHash) return;
+      await navigator.clipboard.writeText(lastHash);
+      log("Copied hash to clipboard.", "info");
+    }
+
+    async function runCompare(btn) {
+      const box = document.getElementById("cmp-result");
+      const text = document.getElementById("cmp-text");
+      const data = await callApi("/api/compare", {
+        path1: document.getElementById("cmp-path1").value,
+        path2: document.getElementById("cmp-path2").value
+      }, btn);
+      if (data && data.ok) {
+        text.textContent = `File 1: ${data.hash1}\nFile 2: ${data.hash2}\nStatus: ${data.match ? "MATCH" : "NO MATCH"}`;
+        text.style.color = data.match ? "var(--ok)" : "var(--err)";
+        box.classList.add("show");
+      } else {
+        box.classList.remove("show");
+      }
+    }
+
+    log("Connected to C++ Reverse Look-Alike Caesar server. Ready.", "info");
+  </script>
+</body>
+</html>
