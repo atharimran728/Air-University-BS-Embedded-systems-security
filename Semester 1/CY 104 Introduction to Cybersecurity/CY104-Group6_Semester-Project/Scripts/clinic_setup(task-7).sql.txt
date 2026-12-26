@@ -1,0 +1,466 @@
+-- =========================================================
+-- AIR UNIVERSITY - NCSA
+-- BS EMBEDDED SYSTEMS SECURITY - F26
+-- CY104L INTRODUCTION TO CYBERSECURITY
+-- PROJECT 6: DATA VAULT
+-- GROUP 6
+--
+-- DATABASE SETUP SCRIPT
+-- TASK 6 + TASK 7
+--
+-- =========================================================
+
+
+-- =========================================================
+-- SECTION 1: CLEAN PREVIOUS LAB DATABASE
+-- =========================================================
+-- WARNING:
+-- Running this complete script will remove the existing
+-- green_valley_clinic database and recreate it from scratch.
+-- Use only when rebuilding the lab environment.
+
+DROP DATABASE IF EXISTS green_valley_clinic;
+
+
+-- Remove previous lab accounts if they already exist.
+
+DROP USER IF EXISTS 'receptionist'@'%';
+DROP USER IF EXISTS 'doctor'@'localhost';
+DROP USER IF EXISTS 'backup_user'@'localhost';
+
+
+-- =========================================================
+-- SECTION 2: CREATE CLINIC DATABASE
+-- =========================================================
+
+CREATE DATABASE green_valley_clinic
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE green_valley_clinic;
+
+
+-- =========================================================
+-- SECTION 3: CREATE PATIENTS TABLE
+-- =========================================================
+
+CREATE TABLE patients (
+
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    full_name VARCHAR(100) NOT NULL,
+
+    age INT NOT NULL
+        CHECK (age BETWEEN 0 AND 120),
+
+    gender VARCHAR(20) NOT NULL,
+
+    contact_number VARCHAR(20),
+
+    diagnosis VARCHAR(150),
+
+    medical_history TEXT
+
+) ENGINE=InnoDB;
+
+
+-- =========================================================
+-- SECTION 4: CREATE APPOINTMENTS TABLE
+-- =========================================================
+
+CREATE TABLE appointments (
+
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    patient_id INT NOT NULL,
+
+    appointment_date DATE NOT NULL,
+
+    appointment_time TIME NOT NULL,
+
+    status ENUM(
+        'Scheduled',
+        'Completed',
+        'Cancelled'
+    ) DEFAULT 'Scheduled',
+
+    CONSTRAINT fk_appointment_patient
+        FOREIGN KEY (patient_id)
+        REFERENCES patients(patient_id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+
+) ENGINE=InnoDB;
+
+
+-- =========================================================
+-- SECTION 5: INSERT 20 FICTIONAL PATIENTS
+-- =========================================================
+
+INSERT INTO patients
+(
+    full_name,
+    age,
+    gender,
+    contact_number,
+    diagnosis,
+    medical_history
+)
+VALUES
+
+(
+    'Demo Patient 01',
+    24,
+    'Male',
+    'DEMO-001',
+    'Fever',
+    'No known allergies'
+),
+
+(
+    'Demo Patient 02',
+    32,
+    'Female',
+    'DEMO-002',
+    'Migraine',
+    'Recurring headaches'
+),
+
+(
+    'Demo Patient 03',
+    45,
+    'Male',
+    'DEMO-003',
+    'Hypertension',
+    'Blood pressure monitoring'
+),
+
+(
+    'Demo Patient 04',
+    29,
+    'Female',
+    'DEMO-004',
+    'Anemia',
+    'Iron deficiency'
+),
+
+(
+    'Demo Patient 05',
+    51,
+    'Male',
+    'DEMO-005',
+    'Type 2 Diabetes',
+    'Regular glucose monitoring'
+),
+
+(
+    'Demo Patient 06',
+    19,
+    'Female',
+    'DEMO-006',
+    'Seasonal Allergy',
+    'Pollen sensitivity'
+),
+
+(
+    'Demo Patient 07',
+    38,
+    'Male',
+    'DEMO-007',
+    'Back Pain',
+    'Previous muscle strain'
+),
+
+(
+    'Demo Patient 08',
+    27,
+    'Female',
+    'DEMO-008',
+    'Vitamin D Deficiency',
+    'Routine follow-up'
+),
+
+(
+    'Demo Patient 09',
+    60,
+    'Male',
+    'DEMO-009',
+    'Arthritis',
+    'Chronic joint pain'
+),
+
+(
+    'Demo Patient 10',
+    34,
+    'Female',
+    'DEMO-010',
+    'Gastritis',
+    'Previous digestive discomfort'
+),
+
+(
+    'Demo Patient 11',
+    22,
+    'Male',
+    'DEMO-011',
+    'Common Cold',
+    'No known medical history'
+),
+
+(
+    'Demo Patient 12',
+    41,
+    'Female',
+    'DEMO-012',
+    'Asthma',
+    'Uses prescribed inhaler'
+),
+
+(
+    'Demo Patient 13',
+    55,
+    'Male',
+    'DEMO-013',
+    'High Cholesterol',
+    'Dietary monitoring'
+),
+
+(
+    'Demo Patient 14',
+    31,
+    'Female',
+    'DEMO-014',
+    'Sinusitis',
+    'Seasonal sinus problems'
+),
+
+(
+    'Demo Patient 15',
+    46,
+    'Male',
+    'DEMO-015',
+    'Acid Reflux',
+    'Previous gastric symptoms'
+),
+
+(
+    'Demo Patient 16',
+    26,
+    'Female',
+    'DEMO-016',
+    'Dehydration',
+    'No chronic conditions'
+),
+
+(
+    'Demo Patient 17',
+    63,
+    'Male',
+    'DEMO-017',
+    'Joint Pain',
+    'Routine medical follow-up'
+),
+
+(
+    'Demo Patient 18',
+    36,
+    'Female',
+    'DEMO-018',
+    'Thyroid Disorder',
+    'Regular blood tests'
+),
+
+(
+    'Demo Patient 19',
+    17,
+    'Male',
+    'DEMO-019',
+    'Sore Throat',
+    'No known allergies'
+),
+
+(
+    'Demo Patient 20',
+    48,
+    'Female',
+    'DEMO-020',
+    'Routine Checkup',
+    'No current complaints'
+);
+
+
+-- =========================================================
+-- SECTION 6: INSERT SAMPLE APPOINTMENTS
+-- =========================================================
+
+INSERT INTO appointments
+(
+    patient_id,
+    appointment_date,
+    appointment_time,
+    status
+)
+VALUES
+
+(1, '2027-01-10', '09:00:00', 'Scheduled'),
+
+(3, '2027-01-10', '10:00:00', 'Scheduled'),
+
+(5, '2027-01-11', '11:00:00', 'Scheduled'),
+
+(8, '2027-01-11', '12:00:00', 'Scheduled'),
+
+(12, '2027-01-12', '14:00:00', 'Scheduled');
+
+
+-- =========================================================
+-- SECTION 7: CREATE LEAST-PRIVILEGE USERS
+-- =========================================================
+
+-- ---------------------------------------------------------
+-- Receptionist Account
+--
+-- '%' is used because the Windows reception VM may receive
+-- different DHCP addresses when the VMs are moved between
+-- university lab computers and personal computers.
+--
+-- Network-level access is restricted separately using UFW.
+-- TLS is mandatory for this account.
+-- ---------------------------------------------------------
+
+CREATE USER 'receptionist'@'%'
+IDENTIFIED BY RANDOM PASSWORD
+REQUIRE SSL;
+
+
+-- ---------------------------------------------------------
+-- Doctor Account
+-- Restricted to local Ubuntu Server access.
+-- ---------------------------------------------------------
+
+CREATE USER 'doctor'@'localhost'
+IDENTIFIED BY RANDOM PASSWORD;
+
+
+-- ---------------------------------------------------------
+-- Backup Account
+-- Local read-only account used by the backup process.
+-- ---------------------------------------------------------
+
+CREATE USER 'backup_user'@'localhost'
+IDENTIFIED BY RANDOM PASSWORD;
+
+
+-- =========================================================
+-- SECTION 8: ASSIGN LEAST-PRIVILEGE PERMISSIONS
+-- =========================================================
+
+
+-- Receptionist:
+-- Can only view and create appointments.
+
+GRANT SELECT, INSERT
+ON green_valley_clinic.appointments
+TO 'receptionist'@'%';
+
+
+-- Doctor:
+-- Can view, add and update patient records.
+-- DELETE is intentionally not granted.
+
+GRANT SELECT, INSERT, UPDATE
+ON green_valley_clinic.patients
+TO 'doctor'@'localhost';
+
+
+-- Backup user:
+-- Can only read the clinic database.
+
+GRANT SELECT
+ON green_valley_clinic.*
+TO 'backup_user'@'localhost';
+
+
+-- =========================================================
+-- SECTION 9: VERIFICATION
+-- =========================================================
+
+SELECT
+    'CY104L | GROUP 6 | PROJECT 6'
+    AS project;
+
+
+SELECT DATABASE()
+AS current_database;
+
+
+SHOW TABLES;
+
+
+SELECT COUNT(*)
+AS total_patients
+FROM patients;
+
+
+SELECT COUNT(*)
+AS total_appointments
+FROM appointments;
+
+
+SELECT
+    patient_id,
+    full_name,
+    age,
+    gender,
+    diagnosis
+FROM patients;
+
+
+SELECT
+    a.appointment_id,
+    p.full_name,
+    a.appointment_date,
+    a.appointment_time,
+    a.status
+FROM appointments AS a
+JOIN patients AS p
+ON a.patient_id = p.patient_id;
+
+
+-- =========================================================
+-- SECTION 10: VERIFY DATABASE USERS
+-- =========================================================
+
+SELECT
+    user,
+    host,
+    plugin
+FROM mysql.user
+WHERE user IN
+(
+    'receptionist',
+    'doctor',
+    'backup_user'
+);
+
+
+-- =========================================================
+-- SECTION 11: DISPLAY GRANTS
+-- =========================================================
+
+SHOW GRANTS
+FOR 'receptionist'@'%';
+
+
+SHOW GRANTS
+FOR 'doctor'@'localhost';
+
+
+SHOW GRANTS
+FOR 'backup_user'@'localhost';
+
+
+-- =========================================================
+-- END OF clinic_setup.sql
+-- AIR UNIVERSITY | CY104L | GROUP 6
+-- =========================================================

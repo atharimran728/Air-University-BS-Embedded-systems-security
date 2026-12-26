@@ -1,0 +1,11 @@
+# Ubuntu — Task 7 verification
+mkdir -p ~/Project6/logs
+{
+echo 'CY104L | GROUP 6 | TASK 7'
+date
+systemctl is-active mysql
+sudo mysql -e "SHOW VARIABLES WHERE Variable_name IN ('bind_address','require_secure_transport','port'); SELECT user,host,plugin,ssl_type FROM mysql.user; SHOW GRANTS FOR 'receptionist'@'%'; SHOW GRANTS FOR 'doctor'@'localhost'; SHOW GRANTS FOR 'backup_user'@'localhost';"
+sudo ufw status numbered
+sudo ss -lntp | grep 3306
+hostname -I
+} 2>&1 | tee ~/Project6/logs/task7_verification.txt

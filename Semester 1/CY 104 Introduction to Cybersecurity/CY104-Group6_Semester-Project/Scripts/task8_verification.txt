@@ -1,0 +1,61 @@
+# TASK 8 — Run each section in the indicated environment.
+# Windows: connected receptionist MySQL Shell, SQL mode
+\tee C:/Project6/task8_receptionist_verification.txt
+SELECT 'CY104L | GROUP 6 | TASK 8' AS project;
+SELECT USER(), CURRENT_USER();
+SHOW GRANTS;
+SHOW SESSION STATUS LIKE 'Ssl_cipher';
+SELECT * FROM green_valley_clinic.appointments;
+START TRANSACTION;
+INSERT INTO green_valley_clinic.appointments (patient_id,appointment_date,appointment_time,status) VALUES (1,'2027-01-15','10:30:00','Scheduled');
+UPDATE green_valley_clinic.appointments SET status='Completed' WHERE appointment_id=-1;
+DELETE FROM green_valley_clinic.appointments WHERE appointment_id=-1;
+SELECT * FROM green_valley_clinic.patients;
+ROLLBACK;
+\notee
+
+# Ubuntu Bash — doctor
+mkdir -p ~/Project6/logs
+mysql -u doctor -p --force --verbose green_valley_clinic 2>&1 <<'SQL' | tee ~/Project6/logs/task8_doctor_verification.txt
+SELECT 'CY104L | GROUP 6 | TASK 8' AS project;
+SELECT USER(), CURRENT_USER();
+SHOW GRANTS;
+SELECT * FROM patients;
+START TRANSACTION;
+INSERT INTO patients (full_name,age,gender,diagnosis) VALUES ('Verification Patient',25,'Male','Test');
+UPDATE patients SET diagnosis='Updated Test' WHERE patient_id=LAST_INSERT_ID();
+DELETE FROM patients WHERE patient_id=-1;
+ROLLBACK;
+SELECT * FROM appointments;
+SQL
+
+# Ubuntu Bash — backup user
+mysql -u backup_user -p --force --verbose green_valley_clinic 2>&1 <<'SQL' | tee ~/Project6/logs/task8_backup_user_verification.txt
+SELECT 'CY104L | GROUP 6 | TASK 8' AS project;
+SELECT USER(), CURRENT_USER();
+SHOW GRANTS;
+SELECT COUNT(*) FROM patients;
+SELECT COUNT(*) FROM appointments;
+START TRANSACTION;
+INSERT INTO patients (full_name,age,gender) VALUES ('Verification Patient',25,'Male');
+UPDATE patients SET diagnosis='Test' WHERE patient_id=-1;
+DELETE FROM patients WHERE patient_id=-1;
+ROLLBACK;
+SQL
+
+# Ubuntu Bash — integrity test (failure after modification is intentional)
+mkdir -p ~/Project6/integrity/verification_test
+cd ~/Project6/integrity/verification_test
+{
+echo 'CY104L | GROUP 6 | TASK 8'
+date
+ echo 'Patient: Demo Patient 05 | CBC Result: Normal' > report.txt
+cat report.txt
+sha256sum report.txt > original.sha256
+cat original.sha256
+sha256sum -c original.sha256
+echo 'Patient: Demo Patient 05 | CBC Result: Abnormal' > report.txt
+cat report.txt
+sha256sum report.txt
+sha256sum -c original.sha256
+} 2>&1 | tee ~/Project6/logs/task8_integrity_verification.txt

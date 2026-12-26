@@ -1,0 +1,69 @@
+# TASK 9 — Run sections separately on the indicated machines.
+# Part A — Windows PowerShell. Adjust drive letter and spreadsheet name.
+Start-Transcript -Path C:\Project6\task9_veracrypt_verification.txt
+Write-Host 'CY104L | GROUP 6 | TASK 9 | VERACRYPT'
+Get-Date
+Get-Volume -DriveLetter V
+Get-ChildItem V:\
+Test-Path 'V:\lab_results.xlsx'
+# Close spreadsheet and dismount in VeraCrypt before next command.
+Test-Path 'V:\lab_results.xlsx'
+# Remount with correct password before next command.
+Test-Path 'V:\lab_results.xlsx'
+Stop-Transcript
+
+# Part B — Ubuntu sender
+mkdir -p ~/Project6/logs
+cd ~/Project6/gpg
+{
+echo 'CY104L | GROUP 6 | TASK 9 | GPG SENDER'
+date
+gpg --version
+gpg --list-keys
+gpg --fingerprint
+ls -lh outside_lab_report.gpg
+sha256sum outside_lab_report.txt outside_lab_report.gpg
+} 2>&1 | tee ~/Project6/logs/task9_gpg_sender_verification.txt
+
+# Part B — Windows receiver (adjust directory to actual share mapping)
+$env:Path += ';C:\Program Files\GnuPG\bin'
+cd C:\Project6\GPG_Exchange
+Start-Transcript -Path C:\Project6\task9_gpg_receiver_verification.txt
+Write-Host 'CY104L | GROUP 6 | TASK 9 | GPG RECEIVER'
+Get-Date
+gpg --version
+gpg --list-keys
+gpg --fingerprint
+gpg --output verification_received_report.txt --decrypt outside_lab_report.gpg
+# Continue only after successful decryption and valid signature; compare verified fingerprint.
+Get-Content verification_received_report.txt
+Get-FileHash verification_received_report.txt -Algorithm SHA256
+Get-FileHash outside_lab_report.gpg -Algorithm SHA256
+Stop-Transcript
+
+# Part C — Ubuntu OpenSSL (use actual filenames and original encryption parameters)
+cd ~/Project6/encryption
+{
+echo 'CY104L | GROUP 6 | TASK 9 | OPENSSL'
+date
+openssl version
+ls -lh clinic_export.sql.enc
+file clinic_export.sql.enc
+sha256sum clinic_export.sql.enc
+cat clinic_export_original.sha256
+} 2>&1 | tee ~/Project6/logs/task9_openssl_verification.txt
+umask 077
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in clinic_export.sql.enc -out verification_recovered.sql
+# Continue only if decryption succeeds.
+{
+sha256sum verification_recovered.sql
+ORIGINAL=$(awk 'NR==1 {print $1}' clinic_export_original.sha256)
+RECOVERED=$(sha256sum verification_recovered.sql | awk '{print $1}')
+if [ -n "$ORIGINAL" ] && [ "$ORIGINAL" = "$RECOVERED" ]; then
+ echo 'SUCCESS: Original and recovered hashes match.'
+else
+ echo 'FAILED: Hashes do not match.'
+fi
+} 2>&1 | tee -a ~/Project6/logs/task9_openssl_verification.txt
+# After verification, remove temporary plaintext.
+rm -f verification_recovered.sql

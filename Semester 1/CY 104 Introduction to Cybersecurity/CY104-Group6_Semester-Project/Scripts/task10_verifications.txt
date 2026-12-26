@@ -1,0 +1,19 @@
+SELECT 'CY104L | GROUP 6 | TASK 10' AS project;
+
+SELECT 'Original Patients' AS source, COUNT(*) AS total
+FROM green_valley_clinic.patients
+UNION ALL
+SELECT 'Restored Patients', COUNT(*)
+FROM green_valley_clinic_restore.patients
+UNION ALL
+SELECT 'Original Appointments', COUNT(*)
+FROM green_valley_clinic.appointments
+UNION ALL
+SELECT 'Restored Appointments', COUNT(*)
+FROM green_valley_clinic_restore.appointments;
+
+CHECKSUM TABLE
+green_valley_clinic.patients,
+green_valley_clinic_restore.patients,
+green_valley_clinic.appointments,
+green_valley_clinic_restore.appointments;

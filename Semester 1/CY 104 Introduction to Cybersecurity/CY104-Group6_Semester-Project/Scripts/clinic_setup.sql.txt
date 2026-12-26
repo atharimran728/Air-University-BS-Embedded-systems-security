@@ -1,0 +1,131 @@
+
+-- Air University - NCSA - BSESS F26
+-- CY104L | Group 6 | Project 6
+-- Task 6: Database Construction
+-- All patient records are fictional.
+
+CREATE DATABASE IF NOT EXISTS green_valley_clinic
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE green_valley_clinic;
+
+CREATE TABLE patients (
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    age INT NOT NULL CHECK (age BETWEEN 0 AND 120),
+    gender VARCHAR(20) NOT NULL,
+    contact_number VARCHAR(20),
+    diagnosis VARCHAR(150),
+    medical_history TEXT
+) ENGINE=InnoDB;
+
+CREATE TABLE appointments (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    appointment_date DATE NOT NULL,
+    appointment_time TIME NOT NULL,
+    status ENUM(
+        'Scheduled',
+        'Completed',
+        'Cancelled'
+    ) DEFAULT 'Scheduled',
+    FOREIGN KEY (patient_id)
+        REFERENCES patients(patient_id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB;
+
+-- Insert 20 fictional patients.
+
+INSERT INTO patients
+(full_name, age, gender, contact_number,
+ diagnosis, medical_history)
+VALUES
+('Demo Patient 01',24,'Male','DEMO-001',
+ 'Fever','No known allergies'),
+
+('Demo Patient 02',32,'Female','DEMO-002',
+ 'Migraine','Recurring headaches'),
+
+('Demo Patient 03',45,'Male','DEMO-003',
+ 'Hypertension','Blood pressure monitoring'),
+
+('Demo Patient 04',29,'Female','DEMO-004',
+ 'Anemia','Iron deficiency'),
+
+('Demo Patient 05',51,'Male','DEMO-005',
+ 'Type 2 Diabetes','Glucose monitoring'),
+
+('Demo Patient 06',19,'Female','DEMO-006',
+ 'Seasonal Allergy','Pollen sensitivity'),
+
+('Demo Patient 07',38,'Male','DEMO-007',
+ 'Back Pain','Previous muscle strain'),
+
+('Demo Patient 08',27,'Female','DEMO-008',
+ 'Vitamin D Deficiency','Routine follow-up'),
+
+('Demo Patient 09',60,'Male','DEMO-009',
+ 'Arthritis','Chronic joint pain'),
+
+('Demo Patient 10',34,'Female','DEMO-010',
+ 'Gastritis','Digestive discomfort'),
+
+('Demo Patient 11',22,'Male','DEMO-011',
+ 'Common Cold','No known medical history'),
+
+('Demo Patient 12',41,'Female','DEMO-012',
+ 'Asthma','Uses prescribed inhaler'),
+
+('Demo Patient 13',55,'Male','DEMO-013',
+ 'High Cholesterol','Dietary monitoring'),
+
+('Demo Patient 14',31,'Female','DEMO-014',
+ 'Sinusitis','Seasonal sinus problems'),
+
+('Demo Patient 15',46,'Male','DEMO-015',
+ 'Acid Reflux','Previous gastric symptoms'),
+
+('Demo Patient 16',26,'Female','DEMO-016',
+ 'Dehydration','No chronic conditions'),
+
+('Demo Patient 17',63,'Male','DEMO-017',
+ 'Joint Pain','Routine follow-up'),
+
+('Demo Patient 18',36,'Female','DEMO-018',
+ 'Thyroid Disorder','Regular blood tests'),
+
+('Demo Patient 19',17,'Male','DEMO-019',
+ 'Sore Throat','No known allergies'),
+
+('Demo Patient 20',48,'Female','DEMO-020',
+ 'Routine Checkup','No current complaints');
+
+-- Insert five sample appointments.
+
+INSERT INTO appointments
+(patient_id, appointment_date,
+ appointment_time, status)
+VALUES
+(1,'2027-01-10','09:00:00','Scheduled'),
+(3,'2027-01-10','10:00:00','Scheduled'),
+(5,'2027-01-11','11:00:00','Scheduled'),
+(8,'2027-01-11','12:00:00','Scheduled'),
+(12,'2027-01-12','14:00:00','Scheduled');
+
+-- Verification.
+
+SELECT 'CY104L | GROUP 6 | TASK 6' AS project;
+
+SHOW TABLES;
+
+SELECT COUNT(*) AS total_patients
+FROM patients;
+
+SELECT COUNT(*) AS total_appointments
+FROM appointments;
+
+SELECT * FROM patients;
+
+SELECT * FROM appointments;
